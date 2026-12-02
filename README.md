@@ -39,8 +39,8 @@ flowchart LR
 |:--|:--|:--|
 | **Claude** | Anthropic | Anthropic API |
 | **DeepSeek** | DeepSeek | DeepSeek API |
-| **GPT-OSS** | Open-weight model | Groq |
-| **Gemini** | Google | Google AI Studio |
+| **GPT-OSS** | OpenAI (open-weight) | Groq (`openai/gpt-oss-120b`) |
+| **Gemini** | Google | Google AI Studio (`gemini-3.5-flash-lite`) |
 
 ---
 
@@ -61,25 +61,26 @@ flowchart LR
 
 | Rank | Model | ROUGE-1 | ROUGE-L | Coherence | Relevance | Accuracy | **G-Eval avg** |
 |:--:|:--|:--:|:--:|:--:|:--:|:--:|:--:|
-| 🥇 | **Claude** | 0.30 | 0.20 | 8.91 | 8.90 | 8.65 | **8.82** |
-| 🥈 | **DeepSeek** | 0.32 | 0.21 | 8.80 | 8.77 | 8.45 | **8.67** |
-| 🥉 | **Gemini** | 0.28 | 0.19 | 8.57 | 8.53 | 7.36 | **8.15** |
+| 🥇 | **Claude** | 0.31 | 0.20 | 8.93 | 8.97 | 8.71 | **8.87** |
+| 🥈 | **DeepSeek** | 0.32 | 0.21 | 8.82 | 8.76 | 8.43 | **8.67** |
+| 🥉 | **Gemini** | 0.32 | 0.22 | 8.71 | 8.49 | 8.11 | **8.44** |
 | 4 | **GPT-OSS** | 0.28 | 0.18 | 8.54 | 8.53 | 7.28 | **8.12** |
 
 *Ranked by G-Eval average.*
 
 ### 💡 Key takeaways
 
-- **Claude** scored highest with the AI judge, while **DeepSeek** scored highest on word overlap (ROUGE).
-- **Accuracy was the dividing line.** Claude and DeepSeek stayed above 8.4, while Gemini and GPT-OSS dropped to about 7.3, meaning the judge found more incorrect or invented details in their summaries.
-- **Coherence and relevance were close** across all four models.
-- **ROUGE and G-Eval do not rank the models identically.** That is useful on its own: word overlap and overall quality are not the same thing.
+- **The AI judge ranked the models Claude, DeepSeek, Gemini, GPT-OSS**, and paired statistical tests showed every one of those differences is reliable.
+- **Accuracy was the dividing line.** 22.5% of GPT-OSS summaries scored 6 or below on accuracy, compared with 7.5% for Gemini, 3.3% for DeepSeek, and 0% for Claude.
+- **Claude was the most consistent model** (standard deviation 0.26 versus 0.49 to 0.70 for the others).
+- **ROUGE could not separate Claude, DeepSeek, and Gemini**, and it barely correlated with the judge's scores (0.14). Word overlap and quality are not the same thing, and ROUGE rewards shorter summaries.
 
 ---
 
 ## ⚠️ Limitations
 
-- **Claude is both a contestant and the judge**, so its score may be biased in its own favor. DeepSeek leading on ROUGE, which uses no judge, helps balance this.
+- **Claude is both a contestant and the judge**, so its lead over DeepSeek may be partly biased in its own favor. ROUGE, which uses no judge, did not rank Claude first.
+- An early version of the pipeline saved 133 duplicated summaries. They were found with a duplicate check, removed, and regenerated, and all results above use the corrected data (see `diagnose.py` and `repair.py`).
 - AI judges tend to give high scores, so the gaps between models are small.
 - One task (news summarization) and one dataset only.
 - Model versions change over time, so results may differ if rerun later.
@@ -95,6 +96,10 @@ llm-project/
 ├── rouge_scores.py      # Word-overlap scoring
 ├── geval_scores.py      # AI-judge scoring
 ├── combine_scores.py    # Merges everything into one file
+├── diagnose.py          # Checks for repeated summaries
+├── repair.py            # Removes repeated summaries and their judge scores
+├── report_analysis.py   # Summary statistics, win rates, charts
+├── extra_analysis.py    # Length, confidence intervals, significance tests
 ├── articles.csv         # The 120 cleaned articles
 ├── master_results.csv   # All 480 summaries
 ├── rouge_scores.csv     # ROUGE results
